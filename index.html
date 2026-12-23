@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Conocimiento al día | Roger Chiroque</title>
+<meta name="description" content="Cambia una aplicación y mira qué conocimiento se mueve. Demostración interactiva con datos inventados.">
+<meta name="author" content="Roger Chiroque">
+<link rel="canonical" href="https://rogerchiroque.github.io/conocimiento-al-dia/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Cambia una aplicación y mira qué conocimiento se mueve">
+<meta property="og:description" content="Demostración interactiva: el conocimiento entra en el mismo pull request que el cambio, y una persona decide.">
+<meta property="og:url" content="https://rogerchiroque.github.io/conocimiento-al-dia/">
+<meta property="og:image" content="https://rogerchiroque.github.io/conocimiento-al-dia/portada.png">
+<meta property="og:locale" content="es_PE">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230f1e46'/%3E%3Cpath d='M9 10l14 12M9 22L23 10' stroke='%23fff' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%23ffcf5c'/%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1636);--ink:light-dark(#0f1e46,#eef2ff);--soft:light-dark(#4d5a80,#aab6dc);--map:light-dark(#0f1e46,#081029);--line:light-dark(#d5dcef,#2b3b6e);--blue:light-dark(#2456d6,#8fb0ff);--on:light-dark(#fff,#0b1636);--sun:#ffcf5c;--bad:#ff8f7a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.n b{font-family:"Space Grotesk",Inter,sans-serif}
+header,main,footer{max-width:1180px;margin:auto;padding-inline:max(16px,4vw)}
+header{padding-block:28px 18px}
+h1{font-size:clamp(32px,5.4vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+header p{margin:0;color:var(--soft);max-width:62ch}
+h2{font-size:18px;margin:0 0 10px}
+main{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px 28px;align-items:start}
+fieldset{border:0;margin:0 0 20px;padding:0}
+legend{font:700 18px "Space Grotesk",Inter,sans-serif;padding:0;margin-bottom:10px}
+button{font:500 16px/1.3 Inter,system-ui,sans-serif;min-height:46px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--line);background:none;color:var(--ink);cursor:pointer;text-align:start}
+button:hover{border-color:var(--blue)}button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on)}
+.pick{display:grid;gap:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:0 12px;padding-bottom:12px;position:relative;color:var(--soft)}
+li::before{content:"";width:14px;height:14px;margin:5px 4px;border-radius:50%;border:2px solid var(--line);background:var(--bg);z-index:1}
+li:not(:last-child)::after{content:"";position:absolute;left:10px;top:20px;bottom:-6px;width:2px;background:var(--line)}
+li b{font-weight:600}li span{display:none;font-size:15px}
+li.ok{color:var(--ink)}li.ok::before{background:var(--blue);border-color:var(--blue)}li.ok::after{background:var(--blue)!important}
+li.now{color:var(--ink)}li.now::before{background:var(--sun);border-color:var(--sun);box-shadow:0 0 0 4px color-mix(in srgb,var(--sun) 35%,transparent)}li.now span{display:block}
+.ask{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ask[hidden]{display:none}
+.go{background:var(--sun);border-color:var(--sun);color:#0f1e46;font-weight:600}
+.voz{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:16px}.voz[hidden]{display:none}header .voz p{flex:1 1 300px;color:var(--ink);font-weight:500;max-width:70ch}header .voz p:empty{display:none}
+.map{background:var(--map);border-radius:16px;padding:10px;color:#eef2ff}
+#g{position:relative;height:clamp(400px,58vw,500px)}
+#g svg{position:absolute;inset:0;width:100%;height:100%}
+#g line{stroke:#5b6ca8;stroke-width:1.5}#g line.hot{stroke:var(--sun);stroke-width:3}#g line.old{stroke:var(--bad);stroke-width:2.5;stroke-dasharray:5 5}
+#g text{fill:#b9c5ec;font:13px Inter,sans-serif;text-anchor:middle;paint-order:stroke;stroke:#0c1839;stroke-width:5px}
+.n{position:absolute;translate:-50% -50%;width:min(29%,138px);padding:7px 3px;border-radius:10px;background:#1c2f66;border:2px solid #3a4e8d;text-align:center;line-height:1.15;transition:background .3s,border-color .3s,color .3s}
+.n b{display:block;font-size:clamp(13px,1.7vw,16px)}.n i{font-style:normal;font-size:13px;color:#b9c5ec}
+.n.hot{background:var(--sun);border-color:var(--sun);color:#0f1e46}.n.hot i{color:#3a3a20}
+.n.new{background:#2456d6;border-color:#9dbaff}.n.new i{color:#dfe8ff}
+.n.old{background:#3a2140;border-color:var(--bad);border-style:dashed}.n.old i{color:#ffc9be}
+.count{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:12px 6px 4px}
+.count b{font:700 20px "Space Grotesk",Inter,sans-serif}
+.cells{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;flex:1 1 200px}.cells u{height:12px;border-radius:3px;background:#2a3c78}.cells u.y{background:var(--sun)}.cells u.r{background:var(--bad)}
+.chat{margin-top:16px;display:grid;gap:8px}
+.chat p{margin:0;padding:11px 15px;border-radius:14px;max-width:88%}
+.q{background:var(--blue);color:var(--on);justify-self:end}.a{border:1.5px solid var(--line)}.a small{display:block;font-size:14px;color:var(--soft);margin-top:3px}
+.a.bad{border-color:light-dark(#c8432b,#ff8f7a)}.a.bad small{color:light-dark(#b23a24,#ff9f8d)}
+footer{padding-block:30px 36px;color:var(--soft);font-size:15px}footer h2{color:var(--ink);font-size:22px;max-width:34ch;line-height:1.2}footer p{max-width:68ch;margin:0 0 12px}
+@media(max-width:780px){.map{scroll-margin-top:12px}.guia .voz{position:fixed;inset:auto 0 0;z-index:5;margin:0;padding:10px 16px;flex-wrap:nowrap;background:#ffcf5c;min-height:72px}.guia .voz p{flex:1!important;color:#0f1e46!important;line-height:1.3}.guia #oir{background:#0f1e46;border-color:#0f1e46;color:#fff}main{grid-template-columns:minmax(0,1fr)}header{padding-block:20px 14px}main{gap:20px}main>section{display:contents}fieldset{margin:0}.map{order:1}#pas{order:2}.chat{order:3;margin:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Cambia una aplicación y mira qué conocimiento se mueve</h1>
+<p>Este mapa es la memoria de una empresa inventada: doce piezas y cómo se relacionan. Un asistente de IA lo consulta para responder.</p>
+<div class="voz" id="voz" hidden><button class="go" id="oir">Escuchar el recorrido</button><p id="sub" aria-live="off"></p></div>
+<audio id="au" src="narracion.mp3" preload="metadata"></audio>
+</header>
+<main>
+<section>
+<fieldset><legend>Elige un cambio</legend><div class="pick" id="cambios"></div></fieldset>
+<fieldset><legend>¿Cuándo se actualiza el mapa?</legend><div class="two" id="modos"><button id="m-junto" aria-pressed="true">En el mismo pull request</button><button id="m-luego" aria-pressed="false">Después, cuando haya tiempo</button></div></fieldset>
+<div id="pas"><h2>Qué está pasando</h2>
+<ol id="pasos"></ol>
+<div class="ask" id="ask" hidden><button class="go" id="si">Aprobar el cambio</button><button id="no">Devolver a los agentes</button></div>
+<div class="ask" id="otra" hidden><button id="rep">Ver otra vez</button></div></div>
+</section>
+<section>
+<div class="map"><div id="g"></div><div class="count" aria-live="polite"><b id="num"></b><div class="cells" id="cells"></div></div></div>
+<div class="chat" aria-live="polite"><p class="q" id="q"></p><p class="a" id="a"></p></div>
+</section>
+</main>
+<footer>
+<h2>La actualización viaja con el cambio, y una persona decide si entra</h2>
+<p>Los agentes detectan qué cambió, lo interpretan, actualizan el índice y validan. El especialista revisa. Así solo se procesa lo que cambió y lo que depende de eso, y el conocimiento no se queda atrás del código.</p>
+<p>Empresa, aplicaciones y datos inventados. Una demostración de Roger Chiroque.</p>
+</footer>
+<script>{
+const $=i=>document.getElementById(i);
+const N=[['ri','Riesgos','equipo',0,0],['r','Límite diario','regla',1,0],['d1','Manual de pagos','documento',2,0],['op','Operaciones','equipo',0,1],['p','Pagos','aplicación',1,1],['cl','Clientes','aplicación',2,1],['d2','Guía de cobranza','documento',0,2],['c','Cobranza','aplicación',1,2],['db','Base de clientes','datos',2,2],['ms','Mensajes','servicio',0,3],['n','Avisos','aplicación',1,3],['re','Reporte mensual','documento',2,3]];
+const E=[['ri','r','define'],['d1','r','explica'],['p','r','aplica'],['op','p','cuida'],['d1','p','describe'],['p','cl','consulta'],['c','cl','consulta'],['d2','c','describe'],['c','n','usa'],['n','ms','envía por'],['cl','db','guarda en'],['re','db','lee']];
+const C=[
+{id:'c-limite',t:'Pagos sube su límite diario',toca:['r','p','d1'],q:'¿Cuál es el límite diario de Pagos?',v:'500 operaciones',w:'800 operaciones',i:'El límite pasó de 500 a 800. Afecta la regla, la aplicación y su manual.'},
+{id:'c-aviso',t:'Cobranza deja el correo y avisa por mensaje',toca:['c','n','ms','d2'],q:'¿Por dónde avisa Cobranza a un cliente?',v:'Por correo',w:'Por mensaje de texto',i:'Cambió el canal de aviso. Afecta a Cobranza, Avisos, Mensajes y la guía.'},
+{id:'c-dueno',t:'Riesgos también cuida Pagos',toca:['ri','p'],q:'¿A quién aviso si falla Pagos?',v:'A Operaciones',w:'A Operaciones y a Riesgos',i:'Hay un responsable nuevo. Afecta a Riesgos y a Pagos.'}];
+const J=[['Se abre el pull request','El cambio todavía no entra a la versión principal.'],['Un agente detecta','Compara versiones y ubica qué piezas toca.'],['Otro interpreta',''],['Otro actualiza el índice','Solo esas piezas. El resto no se procesa.'],['Otro valida','Revisa que las relaciones sigan siendo coherentes.'],['El especialista revisa','Te toca a ti: ¿lo que entendieron los agentes es correcto?'],['Todo entra junto a main','La aplicación y el mapa cambian al mismo tiempo.']];
+const L=[['Se abre el pull request','El cambio todavía no entra a la versión principal.'],['El cambio entra a main','La aplicación ya funciona distinto.'],['El mapa queda pendiente','Nadie lo actualizó. El asistente sigue leyendo lo anterior.']];
+let c=C[0],junto=true,paso=0,t=0,devuelto=false;
+const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('cambios').innerHTML=C.map(x=>`<button id="${x.id}">${x.t}</button>`).join('');
+$('g').innerHTML='<svg aria-hidden="true"></svg>'+N.map(n=>`<div class="n" id="n-${n[0]}"><b>${n[1]}</b><i>${n[2]}</i></div>`).join('');
+const pos=()=>{const g=$('g'),w=g.clientWidth,h=g.clientHeight,P={};for(const n of N){P[n[0]]=[w*(.155+n[3]*.345),h*(.09+n[4]*.273)];const s=$('n-'+n[0]).style;s.left=P[n[0]][0]+'px';s.top=P[n[0]][1]+'px'}return[P,w]};
+const pinta=()=>{
+ const S=junto?J:L,fin=paso===S.length-1,toca=x=>c.toca.includes(x);
+ const est=junto?(fin?'new':paso>=1?'hot':''):(paso>=1?'old':'');
+ for(const n of N)$('n-'+n[0]).className='n '+(toca(n[0])?est:'');
+ const[P,w]=pos();
+ $('g').firstChild.innerHTML=E.map(([a,b,v])=>{const[x,y]=P[a],[X,Y]=P[b],k=toca(a)&&toca(b)&&est?(est==='old'?'old':'hot'):'';return`<line class="${k}" x1="${x}" y1="${y}" x2="${X}" y2="${Y}"/>`+(x===X||w*.345-$('n-p').offsetWidth>58?`<text x="${(x+X)/2}" y="${(y+Y)/2+4}">${v}</text>`:'')}).join('');
+ $('pasos').innerHTML=S.map(([a,b],i)=>`<li class="${i<paso||(fin&&i===paso&&junto)?'ok':''} ${i===paso?'now':''}"><div><b>${a}</b><span>${junto&&i===2?c.i:devuelto&&i===5?'Lo revisaron otra vez. ¿Ahora sí es correcto?':b}</span></div></li>`).join('');
+ $('ask').hidden=!(junto&&paso===5);$('otra').hidden=!fin;
+ const k=c.toca.length,ve=paso>=1;
+ $('num').textContent=!ve?'12 piezas al día':junto?`${fin?'Se actualizaron':'Se actualizan'} ${k} de 12 piezas`:`${k} de 12 piezas quedaron viejas`;
+ $('cells').innerHTML=N.map((_,i)=>`<u class="${ve&&i<k?(junto?'y':'r'):''}"></u>`).join('');
+ $('q').textContent=c.q;
+ const malo=!junto&&paso>=1;$('a').className='a '+(malo?'bad':'');
+ $('a').textContent=junto&&fin?c.w:c.v;
+ const s=document.createElement('small');s.textContent=malo?`Respuesta vencida. Hoy es: ${c.w.toLowerCase()}.`:junto&&fin?'Correcto: el mapa ya tiene el cambio.':'Correcto: el cambio aún no entra a main.';$('a').append(s);
+ for(const x of C)$(x.id).setAttribute('aria-pressed',x===c);$('m-junto').setAttribute('aria-pressed',junto);$('m-luego').setAttribute('aria-pressed',!junto)};
+const sigue=()=>{clearTimeout(t);const S=junto?J:L;if(paso>=S.length-1||(junto&&paso===5))return;t=setTimeout(()=>{paso++;pinta();sigue()},quieto?500:junto&&paso===2?2600:1700)};
+const inicia=()=>{paso=0;devuelto=false;pinta();sigue()};
+for(const x of C)$(x.id).onclick=()=>{c=x;inicia()};
+$('m-junto').onclick=()=>{junto=true;inicia()};$('m-luego').onclick=()=>{junto=false;inicia()};$('rep').onclick=inicia;
+$('si').onclick=()=>{paso=6;pinta()};$('no').onclick=()=>{devuelto=true;paso=2;pinta();sigue()};
+// Recorrido narrado: [segundo, frase, mismo pull request, paso]
+const F=[[0, "¿Qué pasa con el conocimiento de una empresa cuando cambia una aplicación?", 1, 0], [4.24, "Este mapa conecta doce piezas: equipos, reglas, documentos y aplicaciones.", 1, 0], [10.16, "Si el mapa se actualiza después, la aplicación ya funciona distinto", 0, 1], [13.92, "y el asistente de IA sigue respondiendo con el dato viejo.", 0, 2], [17.6, "Aquí dice quinientas operaciones, y hoy son ochocientas.", 0, 2], [21.44, "Ahora hagámoslo en el mismo pull request.", 1, 0], [24.16, "Un agente detecta qué piezas toca el cambio.", 1, 1], [26.96, "Otro interpreta qué significa.", 1, 2], [29.12, "Otro actualiza solo esas tres, no las doce.", 1, 3], [32.24, "Y otro valida que todo siga siendo coherente.", 1, 4], [35.28, "Luego revisa un especialista, y es quien decide.", 1, 5], [38.32, "La aplicación y su conocimiento entran juntos,", 1, 6], [41.12, "y el asistente ya responde bien.", 1, 6], [43.44, "La IA acelera. La persona decide.", 1, 6]];
+const va=(j,p)=>{clearTimeout(t);c=C[0];junto=!!j;paso=p;devuelto=false;pinta()};
+let pie=-1,guia=false;const au=$('au');
+const tour=s=>{let i=0;while(i+1<F.length&&s>=F[i+1][0]-.15)i++;if(i!==pie){pie=i;va(F[i][2],F[i][3]);$('sub').textContent=F[i][1]}};
+const para=()=>{guia=false;pie=-1;document.body.classList.remove('guia');au.pause();$('oir').textContent='Escuchar el recorrido';$('sub').textContent=''};
+au.addEventListener('loadedmetadata',()=>{$('voz').hidden=false});if(au.readyState>0)$('voz').hidden=false;
+au.addEventListener('timeupdate',()=>{if(guia)tour(au.currentTime)});au.addEventListener('ended',para);
+$('oir').onclick=()=>{if(guia){para();return}guia=true;pie=-1;au.currentTime=0;$('oir').textContent='Detener';document.body.classList.add('guia');tour(0);if(innerWidth<=780)document.querySelector('.map').scrollIntoView({block:'start',behavior:quieto?'auto':'smooth'});au.play().catch(para)};
+for(const b of document.querySelectorAll('main button'))b.addEventListener('click',()=>{if(guia)para()},true);
+window.recorrido=s=>{guia=true;tour(s)};
+const ro=new ResizeObserver(pinta);ro.observe($('g'));
+inicia();
+}</script>
+</body>
+</html>
